@@ -47,10 +47,13 @@ nav {
   margin-top: 24px;
 }
 
+a {
+  text-decoration: none;
+}
+
 nav a {
   color: #2F7D76;
   font-weight: 700;
-  text-decoration: none;
 }
 
 .header-menu-row {
@@ -79,6 +82,7 @@ nav a {
   display: block;
   padding: 6px 10px;
   border-radius: 8px;
+  color: #245B51;
 }
 
 .main-nav a.is-current {
@@ -87,9 +91,31 @@ nav a {
   box-shadow: inset 0 -3px 0 #2F7D76;
 }
 
+.main-nav a[aria-current="page"],
+.checklist-step .task-filter-button[aria-pressed="true"] {
+  font-weight: 800;
+}
+
 .main-nav a:focus-visible {
   outline: 3px solid #76A9A3;
   outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 10px 14px;
+  border: 2px solid #245B51;
+  border-radius: 8px;
+  background-color: #F7F9F7;
+  color: #24323D;
+  transform: translateY(-160%);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
 }
 
 h1 {
@@ -188,6 +214,19 @@ input:focus {
   outline-offset: 2px;
 }
 
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 3px solid #245B51;
+  outline-offset: 3px;
+}
+
+body.dark button:focus-visible,
+body.dark input:focus-visible,
+body.dark a:focus-visible {
+  outline-color: #A8CFC5;
+}
+
 button:active {
   transform: translateY(1px);
 }
@@ -241,7 +280,7 @@ button:active {
 }
 
 #subscribe-message.is-success {
-  color: #2F7D76;
+  color: #245B51;
   background-color: #EAF3F1;
   padding: 12px;
   border-radius: 10px;
@@ -296,7 +335,7 @@ body.dark .subscribe-card {
 }
 
 .tab {
-  color: #2F7D76;
+  color: #245B51;
   background-color: #EAF3F1;
   border: 1px solid #C9DDD9;
 }
@@ -386,7 +425,7 @@ body.dark #planning-dialog {background: #30434A; color: #EAF3F1;}
 
 .planning-flow .error-message{
   min-height: 24px;
-  color: #B54747;
+  color: #A33838;
   font-weight: 700;  
 }
 
@@ -587,7 +626,7 @@ body.dark .checklist-step .task-submit-status.is-error { background: #54373A; co
 }
 
 .checklist-step .task-filter-button {
-  color: #2F7D76;
+  color: #245B51;
   background-color: #EAF3F1;
   border: 1px solid #C9DDD9;
 }
@@ -687,7 +726,7 @@ body.dark .checklist-step #task-filter-empty-message {
 }
 
 .checklist-step .task-list li.is-done label span {
-  color: #63777B;
+  color: #55636C;
 }
 
 .checklist-step .task-list li button {

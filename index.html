@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#top">본문 바로가기</a>
   
   <!--
   사용자: 하루의 할 일과 일정을 계획하고 정리하려는 사용자
@@ -35,11 +36,11 @@
     <p>하루의 할 일과 일정을 간단하게 계획하고 정리해 보세요.</p>
   </header>
 
-  <main>
+  <main id="top" tabindex="-1">
     <section id ="about">
       <h2>서비스 소개</h2>
       <h3>하루를 계획하는 방법을 알아보세요</h3>
-      <img src="assets/images/qwer.png" alt="할 일 이미지">
+      <img src="assets/images/qwer.png" alt="완료한 일과 남은 일이 표시된 체크리스트와 달력, 시계 그림">
       <p>FocusDay는 하루의 할 일과 일정을 계획하고 정리하는 방법을 소개하는 서비스입니다.</p>
       <p>계획 제목과 상세 정도, 하루 점검 질문을 선택하고 할 일 체크리스트로 완료 상태를 관리할 수 있습니다.</p>
     </section>
@@ -173,7 +174,7 @@
       <section class="step" data-step="1" hidden>
         <h3> 오늘의 계획 제목을 입력해 주세요.</h3>
         <label for="plan-title"> 계획 제목 </label>
-        <input id="plan-title" type="text" placeholder="예: 운동과 독서" aria-describedby="plan-title-error">
+        <input id="plan-title" type="text" placeholder="예: 운동과 독서" aria-describedby="plan-title-error" aria-invalid="false">
         <p id="plan-title-error" class="error-message" aria-live="polite"> </p>
         <button id="title-next" type="button"> 조건 선택하기</button>
       </section>
@@ -263,9 +264,10 @@
           <button class="task-filter-button" type="button" data-filter="todo" aria-pressed="false">미완료</button>
           <button class="task-filter-button" type="button" data-filter="done" aria-pressed="false">완료</button>
         </div>
-        <p id="task-filter-count" aria-live="polite">표시 중인 할 일: 0개</p>
+        <p id="task-filter-count" aria-live="polite">전체 할 일 0개가 표시됩니다.</p>
         <p id="task-empty-message" aria-live="polite">등록된 할 일이 없습니다. 첫 번째 할 일을 추가해 주세요.</p>
         <p id="task-filter-empty-message" aria-live="polite" hidden>선택한 상태의 할 일이 없습니다. 다른 필터를 선택해 주세요.</p>
+        <button id="task-show-all" type="button" hidden>전체 보기</button>
         <p id="task-complete-message" class="task-complete-message" role="status" hidden>
           모든 할 일을 완료했습니다! 필요하면 완료 체크를 해제하거나 새 할 일을 추가할 수 있습니다.
         </p>

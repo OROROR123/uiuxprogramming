@@ -130,6 +130,9 @@ function updateCurrentNav() {
         if (current) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
     });
+    const currentLink = document.querySelector('.main-nav a[aria-current="page"]');
+    const pageName = currentLink ? currentLink.textContent.trim() : "홈";
+    document.title = pageName + " | FocusDay";
 }
 
 window.addEventListener("hashchange", updateCurrentNav);
@@ -139,6 +142,14 @@ menuToggle.addEventListener("click", function () {
     const isOpen = mainNav.classList.toggle("is-open");
     menuToggle.textContent = isOpen ? "메뉴 닫기" : "메뉴 열기";
     menuToggle.setAttribute("aria-expanded", String(isOpen));
+});
+
+document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" || !mainNav.classList.contains("is-open")) return;
+    mainNav.classList.remove("is-open");
+    menuToggle.textContent = "메뉴 열기";
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.focus();
 });
 
 navLinks.forEach(function (link) {
@@ -179,6 +190,7 @@ const taskProgress = document.querySelector("#task-progress");
 const taskFilterButtons = document.querySelectorAll(".task-filter-button");
 const taskFilterCount = document.querySelector("#task-filter-count");
 const taskFilterEmptyMessage = document.querySelector("#task-filter-empty-message");
+const taskShowAll = document.querySelector("#task-show-all");
 let currentTaskFilter = "all";
 const taskHelp = document.querySelector("#task-help");
 const taskCharCount = document.querySelector("#task-char-count");
@@ -204,6 +216,8 @@ function showstep(index) {
     progressItems.forEach((item, i) => {
         item.classList.toggle("is-active", i === index);
     });
+    const firstControl = flowSteps[index].querySelector("input:not([disabled]), button:not([disabled])");
+    if (firstControl) firstControl.focus();
 }
 
 const planningDialog = document.querySelector("#planning-dialog");
@@ -242,15 +256,25 @@ function validateTitle() {
     if (!value) {
         titleError.textContent = "계획 제목을 입력해 주세요.";
         titleInput.classList.add("has-error");
+        titleInput.setAttribute("aria-invalid", "true");
         titleInput.focus();
         return false;
     }
 
     titleError.textContent = "";
     titleInput.classList.remove("has-error");
+    titleInput.setAttribute("aria-invalid", "false");
     formData.title = value;
     return true;
 }
+
+titleInput.addEventListener("input", function () {
+    if (titleInput.value.trim()) {
+        titleError.textContent = "";
+        titleInput.classList.remove("has-error");
+        titleInput.setAttribute("aria-invalid", "false");
+    }
+});
 
 titleNext.addEventListener("click", () => {
     if (!validateTitle()) return;
@@ -314,8 +338,10 @@ function updateTaskFilter() {
         button.setAttribute("aria-pressed", String(active));
     });
 
-    taskFilterCount.textContent = "표시 중인 할 일: " + visibleCount + "개";
+    const filterName = document.querySelector('.task-filter-button[aria-pressed="true"]').textContent.trim();
+    taskFilterCount.textContent = filterName + " 할 일 " + visibleCount + "개가 표시됩니다.";
     taskFilterEmptyMessage.hidden = tasks.length === 0 || visibleCount !== 0;
+    taskShowAll.hidden = tasks.length === 0 || visibleCount !== 0;
     if (visibleCount === 0) {
         taskFilterEmptyMessage.textContent = currentTaskFilter === "done"
             ? "완료한 할 일이 없습니다. 다른 필터를 선택해 주세요."
@@ -328,6 +354,12 @@ taskFilterButtons.forEach(function (button) {
         currentTaskFilter = button.dataset.filter;
         updateTaskFilter();
     });
+});
+
+taskShowAll.addEventListener("click", function () {
+    currentTaskFilter = "all";
+    updateTaskFilter();
+    taskFilterButtons[0].focus();
 });
 
 function updateTaskInputFeedback() {
@@ -417,11 +449,20 @@ function addTaskToList(taskText, taskNoteText) {
     checkbox.addEventListener("change", function () {
         listItem.classList.toggle("is-done", checkbox.checked);
         updateTaskProgress();
+        if (listItem.hidden) {
+            document.querySelector('.task-filter-button[aria-pressed="true"]').focus();
+        }
     });
     removeButton.addEventListener("click", function () {
+        let nextTask = listItem.nextElementSibling;
+        while (nextTask && nextTask.hidden) {
+            nextTask = nextTask.nextElementSibling;
+        }
         listItem.remove();
         updateTaskProgress();
-        taskInput.focus();
+        const nextButton = nextTask ? nextTask.querySelector("button") : null;
+        if (nextButton) nextButton.focus();
+        else document.querySelector('.task-filter-button[aria-pressed="true"]').focus();
     });
     updateTaskProgress();
 }
@@ -530,6 +571,7 @@ function restartPlanning() {
     titleInput.value = "";
     titleError.textContent = "";
     titleInput.classList.remove("has-error");
+    titleInput.setAttribute("aria-invalid", "false");
     durationRange.value = "1";
     durationValue.value = "보통";
     reviewOption.checked = false;
