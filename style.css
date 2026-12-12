@@ -1,3 +1,12 @@
+:root {
+  --button-main: #3C6E91;
+  --button-hover: #2F5874;
+  --button-secondary: #596F7B;
+  --focus-color: #245B51;
+  --selected-color: #245B51;
+  --selected-background: #DCECE7;
+}
+
 body {
   color : #24323D;
   font-family: 'Noto Sans KR', sans-serif;
@@ -86,8 +95,8 @@ nav a {
 }
 
 .main-nav a.is-current {
-  color: #245B51;
-  background-color: #DCECE7;
+  color: var(--selected-color);
+  background-color: var(--selected-background);
   box-shadow: inset 0 -3px 0 #2F7D76;
 }
 
@@ -97,7 +106,7 @@ nav a {
 }
 
 .main-nav a:focus-visible {
-  outline: 3px solid #76A9A3;
+  outline: 3px solid var(--focus-color);
   outline-offset: 2px;
 }
 
@@ -194,7 +203,7 @@ button {
   border: 0;
   border-radius: 10px;
   color: #FFFFFF;
-  background-color: #3C6E91;
+  background-color: var(--button-main);
   cursor: pointer;
   transition: background-color 0.2s , transform 0.2s;
 }
@@ -204,20 +213,36 @@ button {
   font: inherit;
 }
 
+.button {
+  min-height: 44px;
+}
+
+.button-primary {
+  background-color: var(--button-main);
+}
+
+.button-secondary {
+  background-color: var(--button-secondary);
+}
+
+.button-secondary:hover {
+  background-color: var(--button-hover);
+}
+
 button:hover {
-  background-color: #2F5874;
+  background-color: var(--button-hover);
 }
 
 button:focus,
 input:focus {
-  outline: 3px solid #76A9A3;
+  outline: 3px solid var(--focus-color);
   outline-offset: 2px;
 }
 
 button:focus-visible,
 input:focus-visible,
 a:focus-visible {
-  outline: 3px solid #245B51;
+  outline: 3px solid var(--focus-color);
   outline-offset: 3px;
 }
 
@@ -294,6 +319,7 @@ button:active {
 }
 
 body.dark{
+  --focus-color: #A8CFC5;
   color : #EAF3F1;
   background-color: #24323D;
 }
@@ -347,8 +373,8 @@ body.dark .subscribe-card {
 
 .tab.is-active {
   color: #FFFFFF;
-  background-color: #3C6E91;
-  border-color: #3C6E91;
+  background-color: var(--button-main);
+  border-color: var(--button-main);
   border-bottom: 4px solid currentColor;
   font-weight: 700;
 }
@@ -422,6 +448,25 @@ body.dark #planning-dialog {background: #30434A; color: #EAF3F1;}
   color: #245B51;
   font-weight: 800;
 }
+
+.draft-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid #C9DDD9;
+  border-radius: 10px;
+  background-color: #F7F9F7;
+}
+
+.draft-notice[hidden],
+.draft-notice button[hidden] { display: none; }
+.draft-notice p { margin: 0; }
+.draft-notice button { flex: 0 0 auto; }
+body.dark .draft-notice { background-color: #24323D; border-color: #4B6266; }
 
 .planning-flow .error-message{
   min-height: 24px;
@@ -633,8 +678,8 @@ body.dark .checklist-step .task-submit-status.is-error { background: #54373A; co
 
 .checklist-step .task-filter-button.is-active {
   color: #FFFFFF;
-  background-color: #3C6E91;
-  border-color: #3C6E91;
+  background-color: var(--button-main);
+  border-color: var(--button-main);
   box-shadow: inset 0 -3px 0 #EAF3F1;
 }
 
@@ -731,7 +776,7 @@ body.dark .checklist-step #task-filter-empty-message {
 
 .checklist-step .task-list li button {
   flex: 0 0 auto;
-  background-color: #647C86;
+  background-color: var(--button-secondary);
 }
 
 .checklist-step .task-list li button:hover {
@@ -831,6 +876,7 @@ body.dark .checklist-step .task-list li.is-done label span {
   #planning-dialog .dialog-actions button {width: 100%;}
   .planning-flow .step-actions {flex-direction: column-reverse;}
   .planning-flow .step-actions button {width: 100%;}
+  .draft-notice button { width: 100%; }
   .planning-flow input[type="checkbox"],
   .planning-flow input[type="radio"] {width: auto;}
   .checklist-step .task-form-row {flex-direction: column; align-items: stretch;}

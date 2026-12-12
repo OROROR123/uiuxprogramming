@@ -50,10 +50,11 @@
       <div class="tabs" role="tablist" aria-label="기능 선택">
         <button 
           id ="tab-plan"
-          class="tab is-active"
+          class="button tab is-active"
           type="button"
           role="tab"
           aria-selected="true"
+          tabindex="0"
           aria-controls="feature-plan"
           data-target="#feature-plan">
           하루 계획 세우기
@@ -61,10 +62,11 @@
        
         <button
           id ="tab-schedule"
-          class="tab"
+          class="button tab"
           type="button"
           role="tab"
           aria-selected="false"
+          tabindex="-1"
           aria-controls="feature-schedule"
           data-target="#feature-schedule">
           일정 관리 연습
@@ -72,10 +74,11 @@
       
         <button
           id ="tab-review"
-          class="tab"
+          class="button tab"
           type="button"
           role="tab"
           aria-selected="false"
+          tabindex="-1"
           aria-controls="feature-review"
           data-target="#feature-review">
           하루 계획 확인
@@ -86,6 +89,7 @@
         id="feature-plan"
         class="panel is-active"
         role="tabpanel"
+        tabindex="0"
         aria-labelledby="tab-plan">
         <h3>하루 계획 세우기</h3>
         <p>하루 동안 해야 할 일을 정리하고 우선순위를 정하는 방법을 알아볼 수 있습니다.</p>
@@ -95,6 +99,7 @@
         id="feature-schedule"
         class="panel "
         role="tabpanel"
+        tabindex="0"
         aria-labelledby="tab-schedule"
         hidden>
         <h3>일정 관리 연습</h3>
@@ -105,6 +110,7 @@
         id="feature-review"
         class="panel "
         role="tabpanel"
+        tabindex="0"
         aria-labelledby="tab-review"
         hidden>
         <h3>하루 계획 확인</h3>
@@ -147,7 +153,7 @@
           <p id="agreemessage" aria-live="polite">
           안내 사항을 확인해 주세요.
           </p>
-          <button id="startbutton" type="button" disabled>
+          <button id="startbutton" class="button button-primary" type="button" disabled>
             설정 시작하기
           </button>
         </article>
@@ -158,8 +164,8 @@
       <h2 id="planning-dialog-title"> 하루 계획 설정 안내</h2>
       <p id="planning-dialog-description">계획 제목과 상세 정도, 점검 질문을 선택할 수 있습니다. </p>
       <div class ="dialog-actions">
-        <button id="planning-cancel" type="button">돌아가기 </button>
-        <button id="planning-confirm" type="button"> 안내 확인 후 시작하기</button>
+        <button id="planning-cancel" class="button button-secondary" type="button">돌아가기 </button>
+        <button id="planning-confirm" class="button button-primary" type="button"> 안내 확인 후 시작하기</button>
       </div>
     </dialog> 
 
@@ -170,6 +176,10 @@
         <span class="progress-item"> 2. 조건 선택 </span>
         <span class="progress-item"> 3. 내용 확인 </span>
       </p>
+      <div id="draft-notice" class="draft-notice" hidden>
+        <p id="draft-status" role="status" aria-live="polite"></p>
+        <button id="draft-discard" class="button button-secondary" type="button" hidden>처음부터 입력하기</button>
+      </div>
 
       <section class="step" data-step="1" hidden>
         <h3> 오늘의 계획 제목을 입력해 주세요.</h3>
@@ -236,7 +246,7 @@
                 <p id="task-char-count" aria-live="polite">0 / 40자</p>
               </div>
             </div>
-            <button id="task-submit-button" type="submit">할 일 추가하기</button>
+            <button id="task-submit-button" class="button button-primary" type="submit">할 일 추가하기</button>
           </div>
           <div class="task-extra-options">
             <label class="task-note-toggle">

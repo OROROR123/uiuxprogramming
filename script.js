@@ -90,6 +90,7 @@ function resetTabsAndPanel() {
     tabs.forEach(function (tab) {
         tab.classList.remove("is-active");
         tab.setAttribute("aria-selected", "false");
+        tab.setAttribute("tabindex", "-1");
 
     });
     panels.forEach(function (panel) {
@@ -104,6 +105,7 @@ function activateTab(clickedTab) {
     
     clickedTab.classList.add("is-active");
     clickedTab.setAttribute("aria-selected","true");
+    clickedTab.setAttribute("tabindex", "0");
 
     targetPanel.classList.add("is-active");
     targetPanel.hidden = false;
@@ -114,8 +116,21 @@ function handleTabClick(event) {
     activateTab(event.currentTarget);
 }
 
-tabs.forEach(function (tab) {
+tabs.forEach(function (tab, index) {
     tab.addEventListener("click", handleTabClick);
+    tab.addEventListener("keydown", function (event) {
+        let nextIndex = index;
+        if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") nextIndex = (index + tabs.length - 1) % tabs.length;
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = tabs.length - 1;
+        else return;
+
+        event.preventDefault();
+        resetTabsAndPanel();
+        activateTab(tabs[nextIndex]);
+        tabs[nextIndex].focus();
+    });
 });
 
 const mainNav = document.querySelector("#main-nav");
@@ -211,13 +226,106 @@ const formData = {
     title: "", duration: "보통", review: false, reviewCount: "2"
 };
 
-function showstep(index) {
+const draftKey = "focusday-plan-draft-v1";
+const draftNotice = document.querySelector("#draft-notice");
+const draftStatus = document.querySelector("#draft-status");
+const draftDiscard = document.querySelector("#draft-discard");
+let currentStep = 0;
+
+function clearDraft() {
+    try { sessionStorage.removeItem(draftKey); }
+    catch { }
+    draftNotice.hidden = true;
+    draftDiscard.hidden = true;
+    draftStatus.textContent = "";
+}
+
+function saveDraft() {
+    if (planningFlow.hidden || currentStep > 2) return;
+    const draft = {
+        title: titleInput.value,
+        nickname: nicknameinput.value,
+        duration: durationRange.value,
+        review: reviewOption.checked,
+        reviewCount: document.querySelector('input[name="review-count"]:checked').value,
+        step: currentStep
+    };
+    if (!draft.title.trim() && !draft.nickname.trim() && draft.duration === "1" &&
+        !draft.review && draft.reviewCount === "2") {
+        clearDraft();
+        return;
+    }
+    try {
+        sessionStorage.setItem(draftKey, JSON.stringify(draft));
+        draftNotice.hidden = false;
+        draftDiscard.hidden = false;
+        if (draftStatus.textContent !== "작성 내용을 임시 보관했습니다.") {
+            draftStatus.textContent = "작성 내용을 임시 보관했습니다.";
+        }
+    } catch {
+        draftNotice.hidden = false;
+        draftDiscard.hidden = true;
+        draftStatus.textContent = "임시 보관에 실패했습니다. 새로고침하면 작성 내용이 사라질 수 있습니다.";
+    }
+}
+
+function readDraft() {
+    try {
+        const draft = JSON.parse(sessionStorage.getItem(draftKey));
+        if (!draft || typeof draft.title !== "string") return null;
+        return draft;
+    } catch {
+        return null;
+    }
+}
+
+function updateSummary() {
+    formData.title = titleInput.value.trim();
+    formData.duration = durationValues[durationRange.value];
+    formData.review = reviewOption.checked;
+    formData.reviewCount = document.querySelector('input[name="review-count"]:checked').value;
+    summaryTitle.textContent = formData.title;
+    summaryDuration.textContent = formData.duration;
+    summaryReview.textContent = formData.review ? formData.reviewCount + "개 포함" : "미포함";
+}
+
+function restoreDraft() {
+    const draft = readDraft();
+    if (!draft) return;
+
+    titleInput.value = draft.title;
+    nicknameinput.value = typeof draft.nickname === "string" ? draft.nickname.slice(0, 10) : "";
+    handleNicknameInput();
+    durationRange.value = ["0", "1", "2"].includes(draft.duration) ? draft.duration : "1";
+    durationValue.value = durationValues[durationRange.value];
+    reviewOption.checked = draft.review === true;
+    const count = ["1", "2", "3"].includes(draft.reviewCount) ? draft.reviewCount : "2";
+    document.querySelector('input[name="review-count"][value="' + count + '"]').checked = true;
+    reviewOptions.hidden = !reviewOption.checked;
+    reviewOptions.disabled = !reviewOption.checked;
+    reviewOption.setAttribute("aria-expanded", String(reviewOption.checked));
+    updateSummary();
+
+    const validStep = Number.isInteger(draft.step) && draft.step >= 0 && draft.step <= 2;
+    const step = validStep && titleInput.value.trim() ? draft.step : 0;
+    agreeCheck.checked = true;
+    handleAgreeChange();
+    planningFlow.hidden = false;
+    showstep(step, false);
+    draftNotice.hidden = false;
+    draftDiscard.hidden = false;
+    draftStatus.textContent = "작성 내용을 불러왔습니다. " + (step + 1) + "단계부터 이어서 작성하세요.";
+}
+
+function showstep(index, save = true) {
     flowSteps.forEach((step, i) => { step.hidden = i !== index; });
     progressItems.forEach((item, i) => {
         item.classList.toggle("is-active", i === index);
     });
+    currentStep = index;
     const firstControl = flowSteps[index].querySelector("input:not([disabled]), button:not([disabled])");
     if (firstControl) firstControl.focus();
+    if (save && index <= 2) saveDraft();
 }
 
 const planningDialog = document.querySelector("#planning-dialog");
@@ -240,7 +348,11 @@ planningCancel.addEventListener("click", () => {
     revokePlanningAgreement();
 });
 
-planningDialog.addEventListener("cancel", revokePlanningAgreement);
+planningDialog.addEventListener("cancel", function (event) {
+    event.preventDefault();
+    planningDialog.close();
+    revokePlanningAgreement();
+});
 
 planningConfirm.addEventListener("click", () => {
     if (!agreeCheck.checked) return;
@@ -274,6 +386,7 @@ titleInput.addEventListener("input", function () {
         titleInput.classList.remove("has-error");
         titleInput.setAttribute("aria-invalid", "false");
     }
+    saveDraft();
 });
 
 titleNext.addEventListener("click", () => {
@@ -283,28 +396,38 @@ titleNext.addEventListener("click", () => {
 
 durationRange.addEventListener("input", () => {
     durationValue.value = durationValues[durationRange.value];
+    saveDraft();
 });
 
 reviewOption.addEventListener("change", () => {
     reviewOptions.hidden = !reviewOption.checked;
     reviewOptions.disabled = !reviewOption.checked;
     reviewOption.setAttribute("aria-expanded", String(reviewOption.checked));
+    saveDraft();
 });
+
+document.querySelectorAll('input[name="review-count"]').forEach(function (radio) {
+    radio.addEventListener("change", saveDraft);
+});
+nicknameinput.addEventListener("input", saveDraft);
 
 optionPrev.addEventListener("click", () => showstep(0));
 optionNext.addEventListener("click", () => {
-    formData.duration = durationValues[durationRange.value];
-    formData.review = reviewOption.checked;
-    const count = document.querySelector('input[name="review-count"]:checked');
-    formData.reviewCount = count.value;
-    summaryTitle.textContent = formData.title;
-    summaryDuration.textContent = formData.duration;
-    summaryReview.textContent = formData.review ? formData.reviewCount + "개 포함" : "미포함";
+    updateSummary();
     showstep(2);
 });
 
 summaryPrev.addEventListener("click", () => showstep(1));
-finishButton.addEventListener("click", () => showstep(3));
+finishButton.addEventListener("click", () => {
+    clearDraft();
+    showstep(3);
+});
+
+draftDiscard.addEventListener("click", function () {
+    restartPlanning();
+    draftNotice.hidden = false;
+    draftStatus.textContent = "처음부터 입력할 수 있습니다.";
+});
 
 function updateTaskProgress() {
     const tasks = taskList.querySelectorAll("li");
@@ -494,7 +617,7 @@ function addTask(event) {
         const existing = taskList.querySelectorAll(".task-name");
         let duplicate = false;
         existing.forEach(function (item) {
-            if (item.textContent === taskText) duplicate = true;
+            if (item.textContent.toLowerCase() === taskText.toLowerCase()) duplicate = true;
         });
         setTaskSubmitState(false);
         if (duplicate) {
@@ -503,6 +626,7 @@ function addTask(event) {
             return;
         }
 
+        if (currentTaskFilter === "done") currentTaskFilter = "todo";
         addTaskToList(taskText, taskNoteText);
         taskInput.value = "";
         taskNote.value = "";
@@ -564,6 +688,9 @@ function resetChecklist() {
 }
 
 function restartPlanning() {
+    clearDraft();
+    nicknameinput.value = "";
+    handleNicknameInput();
     formData.title = "";
     formData.duration = "보통";
     formData.review = false;
@@ -591,3 +718,5 @@ restartButton.addEventListener("click", restartPlanning);
 checklistRestart.addEventListener("click", restartPlanning);
 
 
+
+restoreDraft();
