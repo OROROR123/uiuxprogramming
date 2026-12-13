@@ -194,6 +194,11 @@ const openChecklist = document.querySelector("#open-checklist");
 const checklistBack = document.querySelector("#checklist-back");
 const checklistRestart = document.querySelector("#checklist-restart");
 const checklistPlanTitle = document.querySelector("#checklist-plan-title");
+const completePlanTitle = document.querySelector("#complete-plan-title");
+const checklistDuration = document.querySelector("#checklist-duration");
+const checklistReviewCount = document.querySelector("#checklist-review-count");
+const checklistReview = document.querySelector("#checklist-review");
+const reviewQuestions = checklistReview.querySelectorAll("li");
 const taskForm = document.querySelector("#task-form");
 const taskInput = document.querySelector("#task-input");
 const taskError = document.querySelector("#task-error");
@@ -233,11 +238,18 @@ const draftDiscard = document.querySelector("#draft-discard");
 let currentStep = 0;
 
 function clearDraft() {
-    try { sessionStorage.removeItem(draftKey); }
-    catch { }
+    try {
+        sessionStorage.removeItem(draftKey);
+    } catch {
+        draftNotice.hidden = false;
+        draftDiscard.hidden = true;
+        draftStatus.textContent = "임시 보관 내용을 지우지 못했습니다. 새로고침하면 이전 내용이 불러와질 수 있습니다.";
+        return false;
+    }
     draftNotice.hidden = true;
     draftDiscard.hidden = true;
     draftStatus.textContent = "";
+    return true;
 }
 
 function saveDraft() {
@@ -323,6 +335,7 @@ function showstep(index, save = true) {
         item.classList.toggle("is-active", i === index);
     });
     currentStep = index;
+    startbutton.textContent = "현재 계획 이어가기";
     const firstControl = flowSteps[index].querySelector("input:not([disabled]), button:not([disabled])");
     if (firstControl) firstControl.focus();
     if (save && index <= 2) saveDraft();
@@ -341,6 +354,10 @@ function revokePlanningAgreement() {
 
 startbutton.addEventListener("click", () => {
     if (!agreeCheck.checked) return;
+    if (!planningFlow.hidden) {
+        showstep(currentStep, false);
+        return;
+    }
     planningDialog.showModal();
 });
 planningCancel.addEventListener("click", () => {
@@ -419,14 +436,16 @@ optionNext.addEventListener("click", () => {
 
 summaryPrev.addEventListener("click", () => showstep(1));
 finishButton.addEventListener("click", () => {
+    completePlanTitle.textContent = formData.title;
     clearDraft();
     showstep(3);
 });
 
 draftDiscard.addEventListener("click", function () {
-    restartPlanning();
-    draftNotice.hidden = false;
-    draftStatus.textContent = "처음부터 입력할 수 있습니다.";
+    if (restartPlanning()) {
+        draftNotice.hidden = false;
+        draftStatus.textContent = "처음부터 입력할 수 있습니다.";
+    }
 });
 
 function updateTaskProgress() {
@@ -656,6 +675,12 @@ taskNote.addEventListener("input", function () {
 
 openChecklist.addEventListener("click", function () {
     checklistPlanTitle.textContent = formData.title;
+    checklistDuration.textContent = formData.duration;
+    checklistReviewCount.textContent = formData.review ? formData.reviewCount + "개" : "미포함";
+    checklistReview.hidden = !formData.review;
+    reviewQuestions.forEach(function (question, index) {
+        question.hidden = index >= Number(formData.reviewCount);
+    });
     showstep(4);
     updateTaskProgress();
     taskInput.focus();
@@ -684,11 +709,14 @@ function resetChecklist() {
     updateTaskInputFeedback();
     showTaskSubmitMessage("", "");
     checklistPlanTitle.textContent = "";
+    checklistDuration.textContent = "";
+    checklistReviewCount.textContent = "";
+    checklistReview.hidden = true;
     updateTaskProgress();
 }
 
 function restartPlanning() {
-    clearDraft();
+    completePlanTitle.textContent = "";
     nicknameinput.value = "";
     handleNicknameInput();
     formData.title = "";
@@ -710,8 +738,10 @@ function restartPlanning() {
     summaryDuration.textContent = "";
     summaryReview.textContent = "";
     resetChecklist();
-    showstep(0);
+    const cleared = clearDraft();
+    showstep(0, false);
     titleInput.focus();
+    return cleared;
 }
 
 restartButton.addEventListener("click", restartPlanning);
